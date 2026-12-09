@@ -1,4 +1,4 @@
-name: Build AtheerToon Android APK & AAB
+name: Build ManhwaZone Android APK & AAB
 
 on:
   push:
@@ -19,7 +19,7 @@ on:
 
 jobs:
   build:
-    name: Build & Verify Flutter Android
+    name: Build & Verify ManhwaZone Android
     runs-on: ubuntu-latest
 
     steps:
@@ -38,9 +38,6 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-
-      - name: Verify Flutter environment
-        run: flutter doctor -v
 
       - name: Install Dart dependencies
         run: flutter pub get
@@ -65,7 +62,7 @@ jobs:
         if: ${{ github.event.inputs.build_type != 'appbundle' }}
         uses: actions/upload-artifact@v4
         with:
-          name: atheertoon-release-apks
+          name: manhwazone-release-apks
           path: build/app/outputs/flutter-apk/*.apk
           retention-days: 30
 
@@ -73,6 +70,6 @@ jobs:
         if: ${{ github.event.inputs.build_type != 'apk' }}
         uses: actions/upload-artifact@v4
         with:
-          name: atheertoon-release-aab
+          name: manhwazone-release-aab
           path: build/app/outputs/bundle/release/*.aab
           retention-days: 30

@@ -1,14 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../../core/companion/wameed_companion_widget.dart';
+import '../../core/config/app_config.dart';
 import '../../core/repositories/manhwa_repository.dart';
 import '../../core/services/app_state_controller.dart';
 import '../../core/widgets/work_card.dart';
 import '../../theme/app_colors.dart';
+import '../sources/sources_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _isSyncing = false;
+
+  Future<void> _syncAllPinnedSources() async {
+    if (_isSyncing) return;
+    setState(() => _isSyncing = true);
+    final repo = context.read<ManhwaRepository>();
+    final sources = context.read<AppStateController>().sources.where((s) => s.isPinned);
+
+    await Future.wait(sources.take(4).map(repo.scrapeSourceLatest));
+    if (mounted) {
+      setState(() => _isSyncing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تحديث الأعمال تلقائياً من المصادر المثبتة')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,36 +40,50 @@ class HomeScreen extends StatelessWidget {
     final state = context.watch<AppStateController>();
     final allWorks = repo.getAllWorks();
     final trending = repo.getTrendingWorks();
+    final pinnedSources = state.sources.where((s) => s.isPinned).toList();
 
     return Scaffold(
       appBar: AppBar(
         title: Row(
           children: [
-            Icon(Icons.auto_awesome, color: c.primary, size: 22),
-            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: c.primary.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(Icons.auto_stories_rounded, color: c.primary, size: 20),
+            ),
+            const SizedBox(width: 10),
             const Text(
-              'أثير تون',
+              AppConfig.appNameAr,
               style: TextStyle(fontWeight: FontWeight.w800),
             ),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'التنزيلات',
-            icon: const Icon(Icons.download_for_offline_outlined),
-            onPressed: () => context.push('/offline'),
+            tooltip: 'جلب تلقائي من المصادر',
+            icon: _isSyncing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.sync_rounded),
+            onPressed: _syncAllPinnedSources,
           ),
           IconButton(
-            tooltip: 'البحث',
-            icon: const Icon(Icons.search_rounded),
-            onPressed: () => context.go('/search'),
+            tooltip: 'التنزيلات بدون إنترنت',
+            icon: const Icon(Icons.download_for_offline_outlined),
+            onPressed: () => context.push('/offline'),
           ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          // Wameed Companion Dock
+          // Banner: Free, Ad-free, No-Account, Auto-Scraping
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -56,118 +93,73 @@ class HomeScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                WameedCompanionWidget(
-                  mood: state.companionMood,
-                  bond: state.companionBond,
-                  size: 58,
-                  onTap: () {
-                    state.interactWithCompanion();
-                    context.push('/companion');
-                  },
-                ),
-                const SizedBox(width: 14),
+                Icon(Icons.bolt_rounded, color: c.secondary, size: 28),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'مرحباً ${state.user.displayName}',
+                        '${AppConfig.appName} • كل المميزات مجاناً',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
                           color: c.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
-                        'وميض ${state.companionMood} • سلسلة ${state.companionStreak} أيام • الترابط ${state.companionBond}%',
+                        'جلب تلقائي من 8 مصادر عربية • بدون إعلانات أو تسجيل دخول',
                         style: TextStyle(fontSize: 12, color: c.textSecondary),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  icon: Icon(Icons.sports_esports_rounded, color: c.secondary),
-                  tooltip: 'ألعاب وميض',
-                  onPressed: () => context.push('/companion/arcade'),
-                ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
 
-          // Hero Slider Preview
+          // Pinned Sources Quick Bar
+          _SectionTitle(
+            title: 'المصادر المثبتة',
+            actionLabel: 'كل المصادر',
+            onAction: () => context.go('/sources'),
+          ),
+          const SizedBox(height: 10),
           SizedBox(
-            height: 178,
-            child: PageView.builder(
-              itemCount: trending.length,
-              controller: PageController(viewportFraction: 0.94),
-              itemBuilder: (context, index) {
-                final work = trending[index];
-                return GestureDetector(
-                  onTap: () => context.push('/work/${work.id}'),
-                  child: Container(
-                    margin: const EdgeInsets.only(left: 10),
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      gradient: LinearGradient(
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                        colors: [
-                          work.accentColor,
-                          c.surfaceElevated,
-                        ],
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.45),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'الأكثر رواجاً • ${work.type}',
-                            style: const TextStyle(fontSize: 11, color: Colors.white),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          work.title,
-                          style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          work.synopsis,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withValues(alpha: 0.85),
-                          ),
-                        ),
-                      ],
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: pinnedSources.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, i) {
+                final src = pinnedSources[i];
+                return ActionChip(
+                  avatar: CircleAvatar(
+                    backgroundColor: src.accentColor,
+                    child: Text(
+                      src.name[0].toUpperCase(),
+                      style: const TextStyle(fontSize: 11, color: Colors.white),
                     ),
                   ),
+                  label: Text(src.name),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => SourceFeedScreen(source: src)),
+                    );
+                  },
                 );
               },
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
 
           // Trending Horizontal Strip
           _SectionTitle(
             title: 'الأعمال الرائجة',
-            actionLabel: 'قوائمي',
-            onAction: () => context.push('/lists'),
+            actionLabel: 'المكتبة',
+            onAction: () => context.go('/lists'),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -184,10 +176,10 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
-          // All Works
+          // Latest Scraped / Catalog Works
           _SectionTitle(
-            title: 'أحدث التحديثات',
-            actionLabel: 'الكل',
+            title: 'أحدث المانهوا والمانجا',
+            actionLabel: 'بحث',
             onAction: () => context.go('/search'),
           ),
           const SizedBox(height: 12),
@@ -234,10 +226,7 @@ class _SectionTitle extends StatelessWidget {
             color: c.textPrimary,
           ),
         ),
-        TextButton(
-          onPressed: onAction,
-          child: Text(actionLabel),
-        ),
+        TextButton(onPressed: onAction, child: Text(actionLabel)),
       ],
     );
   }

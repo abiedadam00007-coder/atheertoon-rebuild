@@ -5,9 +5,10 @@ class ChapterModel extends Equatable {
   final String workId;
   final double number;
   final String title;
+  final String url;
   final DateTime publishedAt;
   final int pagesCount;
-  final bool isLocked;
+  final List<String> imageUrls;
   final bool isRead;
   final bool isDownloaded;
 
@@ -16,9 +17,10 @@ class ChapterModel extends Equatable {
     required this.workId,
     required this.number,
     required this.title,
+    this.url = '',
     required this.publishedAt,
     required this.pagesCount,
-    this.isLocked = false,
+    this.imageUrls = const [],
     this.isRead = false,
     this.isDownloaded = false,
   });
@@ -30,20 +32,26 @@ class ChapterModel extends Equatable {
     return title.isEmpty ? 'الفصل $numStr' : 'الفصل $numStr: $title';
   }
 
-  ChapterModel copyWith({bool? isRead, bool? isDownloaded}) {
+  ChapterModel copyWith({
+    bool? isRead,
+    bool? isDownloaded,
+    List<String>? imageUrls,
+    int? pagesCount,
+  }) {
     return ChapterModel(
       id: id,
       workId: workId,
       number: number,
       title: title,
+      url: url,
       publishedAt: publishedAt,
-      pagesCount: pagesCount,
-      isLocked: isLocked,
+      pagesCount: pagesCount ?? this.pagesCount,
+      imageUrls: imageUrls ?? this.imageUrls,
       isRead: isRead ?? this.isRead,
       isDownloaded: isDownloaded ?? this.isDownloaded,
     );
   }
 
   @override
-  List<Object?> get props => [id, workId, number, isRead, isDownloaded];
+  List<Object?> get props => [id, workId, number, url, isRead, isDownloaded];
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'core/config/app_config.dart';
 import 'core/repositories/manhwa_repository.dart';
 import 'core/router/app_router.dart';
 import 'core/services/app_state_controller.dart';
@@ -8,11 +9,11 @@ import 'theme/app_theme_builder.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const AtheerToonApp());
+  runApp(const ManhwaZoneApp());
 }
 
-class AtheerToonApp extends StatelessWidget {
-  const AtheerToonApp({super.key});
+class ManhwaZoneApp extends StatelessWidget {
+  const ManhwaZoneApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +25,7 @@ class AtheerToonApp extends StatelessWidget {
       child: Consumer<AppStateController>(
         builder: (context, state, _) {
           return MaterialApp.router(
-            title: 'AtheerToon',
+            title: AppConfig.appName,
             debugShowCheckedModeBanner: false,
             locale: const Locale('ar'),
             supportedLocales: const [

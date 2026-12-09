@@ -1,200 +1,173 @@
 import 'package:flutter/material.dart';
 import '../models/chapter_model.dart';
-import '../models/community_model.dart';
 import '../models/manhwa_model.dart';
+import '../scrapers/manga_source.dart';
+import '../scrapers/web_scraper_service.dart';
 
 class ManhwaRepository {
-  final List<ManhwaModel> _catalog = const [
+  final WebScraperService _scraper;
+
+  ManhwaRepository({WebScraperService? scraper})
+      : _scraper = scraper ?? WebScraperService();
+
+  final Map<String, ManhwaModel> _cache = {};
+  final Map<String, List<ChapterModel>> _chaptersCache = {};
+
+  static const List<ManhwaModel> _fallbackCatalog = [
     ManhwaModel(
-      id: 'w1',
+      id: 'azora_demo_1',
       title: 'ظلال السيوف السماوية',
-      synopsis:
-          'في عالم تحكمه الفنون القتالية القديمة، يستيقظ محارب شاب على قوة منسية تعيد تشكيل موازين القوى بين العشائر.',
+      synopsis: 'محارب شاب يستعيد قوة عشيرته المنسية في عالم الفنون القتالية.',
       coverUrl: '',
-      bannerUrl: '',
+      sourceId: 'azora',
+      sourceName: 'Azora',
       status: 'مستمر',
       type: 'مانهوا',
       rating: 4.9,
-      views: 1250000,
       chaptersCount: 142,
       genres: ['أكشن', 'فانتازيا', 'فنون قتالية'],
-      author: 'ستوديو أثير',
+      author: 'Azora',
       isTrending: true,
-      accentColor: Color(0xFF7C5CFF),
+      accentColor: Color(0xFFF59E0B),
     ),
     ManhwaModel(
-      id: 'w2',
+      id: 'teamx_demo_2',
       title: 'حارس البوابة الزمنية',
-      synopsis:
-          'بعد انفتاح بوابات غامضة في قلب المدينة، يكتشف طالب جامعي قدرته على قراءة مسارات الزمن وتغيير المصير.',
+      synopsis: 'مع انفتاح البوابات الغامضة، يكتشف طالب قدرته على قراءة مسارات الزمن.',
       coverUrl: '',
-      bannerUrl: '',
+      sourceId: 'teamx',
+      sourceName: 'Team X',
       status: 'مستمر',
       type: 'ويب تون',
       rating: 4.8,
-      views: 890000,
       chaptersCount: 86,
       genres: ['خيال علمي', 'إثارة', 'غموض'],
-      author: 'كيم جاي',
+      author: 'Team X',
       isTrending: true,
-      accentColor: Color(0xFF0EA5E9),
+      accentColor: Color(0xFFEF4444),
     ),
     ManhwaModel(
-      id: 'w3',
+      id: 'mangalek_demo_3',
       title: 'تاج الإمبراطورة الصامتة',
-      synopsis:
-          'مكائد القصر الإمبراطوري تشتعل مع عودة الأميرة المنفية بخطة ذكية لاستعادة عرشها دون إراقة دماء.',
+      synopsis: 'أميرة منفية تعود بخطة ذكية لاستعادة عرشها وسط مكائد القصر.',
       coverUrl: '',
-      bannerUrl: '',
+      sourceId: 'mangalek',
+      sourceName: 'مانجا ليك',
       status: 'مكتمل',
       type: 'مانهوا',
       rating: 4.7,
-      views: 640000,
       chaptersCount: 110,
       genres: ['دراما', 'تاريخي', 'نفسي'],
-      author: 'سيرين لي',
+      author: 'مانجا ليك',
       isTrending: false,
-      accentColor: Color(0xFFE11D48),
-    ),
-    ManhwaModel(
-      id: 'w4',
-      title: 'وميض الهاوية',
-      synopsis:
-          'مغامرة ملحمية في أعماق الأبراج السحرية حيث يرافق البطل كائن ضوئي غامض يكشف أسرار النجوم.',
-      coverUrl: '',
-      bannerUrl: '',
-      status: 'مستمر',
-      type: 'مانجا',
-      rating: 4.9,
-      views: 1520000,
-      chaptersCount: 204,
-      genres: ['مغامرة', 'سحر', 'أكشن'],
-      author: 'تارو ساكاموتو',
-      isTrending: true,
       accentColor: Color(0xFF10B981),
     ),
     ManhwaModel(
-      id: 'w5',
-      title: 'سجلات الأكاديمية السرية',
-      synopsis:
-          'أكاديمية للنخبة تخفي تجارب محظورة، ومجموعة من الطلاب يحاولون كشف الحقيقة قبل الامتحان النهائي.',
+      id: 'murim_demo_4',
+      title: 'سيد الموريم الأعلى',
+      synopsis: 'عودة مقاتل أسطوري إلى شبابه لتغيير مصير طائفته.',
       coverUrl: '',
-      bannerUrl: '',
+      sourceId: 'murim',
+      sourceName: 'Murim',
       status: 'مستمر',
-      type: 'ويب تون',
-      rating: 4.6,
-      views: 410000,
-      chaptersCount: 54,
-      genres: ['مدرسي', 'غموض', 'دراما'],
-      author: 'هان يوري',
-      isTrending: false,
-      accentColor: Color(0xFFF59E0B),
+      type: 'مانهوا',
+      rating: 4.9,
+      chaptersCount: 204,
+      genres: ['موريم', 'أكشن', 'مغامرة'],
+      author: 'Murim',
+      isTrending: true,
+      accentColor: Color(0xFF64748B),
     ),
   ];
 
-  List<ManhwaModel> getAllWorks() => _catalog;
-
-  List<ManhwaModel> getTrendingWorks() =>
-      _catalog.where((w) => w.isTrending).toList();
-
-  ManhwaModel? getById(String id) {
-    for (final w in _catalog) {
-      if (w.id == id) return w;
+  List<ManhwaModel> getAllWorks() {
+    if (_cache.isEmpty) {
+      for (final item in _fallbackCatalog) {
+        _cache[item.id] = item;
+      }
     }
-    return _catalog.first;
+    return _cache.values.toList();
   }
 
-  List<ManhwaModel> search(String query, {String? genre}) {
-    final q = query.trim().toLowerCase();
-    return _catalog.where((w) {
-      final matchesQuery = q.isEmpty ||
-          w.title.toLowerCase().contains(q) ||
-          w.author.toLowerCase().contains(q) ||
-          w.genres.any((g) => g.toLowerCase().contains(q));
-      final matchesGenre = genre == null || genre == 'الكل' || w.genres.contains(genre);
-      return matchesQuery && matchesGenre;
-    }).toList();
+  List<ManhwaModel> getTrendingWorks() =>
+      getAllWorks().where((w) => w.isTrending).toList();
+
+  ManhwaModel? getById(String id) => _cache[id] ?? _fallbackCatalog.first;
+
+  Future<List<ManhwaModel>> scrapeSourceLatest(MangaSourceInfo source) async {
+    final scraped = await _scraper.fetchLatest(source);
+    if (scraped.isNotEmpty) {
+      for (final item in scraped) {
+        _cache[item.id] = item;
+      }
+      return scraped;
+    }
+    return getAllWorks().where((w) => w.sourceId == source.id).toList();
+  }
+
+  Future<List<ManhwaModel>> searchAcrossSources(
+    String query, {
+    required List<MangaSourceInfo> sources,
+  }) async {
+    final q = query.trim();
+    if (q.isEmpty) return getAllWorks();
+
+    final results = <ManhwaModel>[];
+    final futures = sources.take(4).map((s) => _scraper.search(s, q));
+    final batches = await Future.wait(futures);
+    for (final list in batches) {
+      for (final item in list) {
+        _cache[item.id] = item;
+        results.add(item);
+      }
+    }
+
+    if (results.isNotEmpty) return results;
+
+    return getAllWorks()
+        .where((w) =>
+            w.title.toLowerCase().contains(q.toLowerCase()) ||
+            w.sourceName.toLowerCase().contains(q.toLowerCase()))
+        .toList();
+  }
+
+  Future<({ManhwaModel work, List<ChapterModel> chapters})> loadWorkDetails(
+    String workId,
+  ) async {
+    final work = getById(workId)!;
+    if (work.url.isNotEmpty) {
+      final res = await _scraper.fetchDetails(work);
+      _cache[work.id] = res.work;
+      if (res.chapters.isNotEmpty) {
+        _chaptersCache[work.id] = res.chapters;
+        return res;
+      }
+    }
+    return (work: work, chapters: getChaptersForWork(workId));
+  }
+
+  Future<List<String>> loadChapterImages(ChapterModel chapter) async {
+    if (chapter.imageUrls.isNotEmpty) return chapter.imageUrls;
+    if (chapter.url.isNotEmpty) {
+      return _scraper.fetchChapterPages(chapter.url);
+    }
+    return const [];
   }
 
   List<ChapterModel> getChaptersForWork(String workId) {
+    if (_chaptersCache.containsKey(workId)) return _chaptersCache[workId]!;
     final work = getById(workId);
-    final total = (work?.chaptersCount ?? 20).clamp(5, 25);
+    final total = (work?.chaptersCount ?? 15).clamp(5, 20);
     return List.generate(total, (index) {
       final num = total - index;
       return ChapterModel(
         id: '${workId}_ch_$num',
         workId: workId,
         number: num.toDouble(),
-        title: num == total ? 'بداية العاصفة' : (num % 5 == 0 ? 'نقطة التحول' : ''),
-        publishedAt: DateTime.now().subtract(Duration(days: index * 3)),
-        pagesCount: 12,
+        title: num == total ? 'أحدث فصل' : '',
+        publishedAt: DateTime.now().subtract(Duration(days: index * 2)),
+        pagesCount: 10,
       );
     });
   }
-
-  List<CommunityPostModel> getCommunityPosts() => const [
-        CommunityPostModel(
-          id: 'p1',
-          authorName: 'فريق أثير تون',
-          authorBadge: 'الإدارة',
-          category: 'أخبار المجتمع',
-          title: 'تحديث القارئ الذكي وتحسين سرعة التحميل المسبق',
-          body:
-              'تم تحسين محرك القراءة الطولية وإضافة وضع التوفير التلقائي للبيانات مع دعم التنقل السريع بين الفصول.',
-          likesCount: 428,
-          commentsCount: 64,
-          timeAgo: 'منذ ساعتين',
-        ),
-        CommunityPostModel(
-          id: 'p2',
-          authorName: 'سيف_الظلام',
-          authorBadge: 'قارئ VIP',
-          category: 'نقاش أسبوعي',
-          title: 'ما هو أفضل فصل قرأته هذا الأسبوع؟',
-          body:
-              'الفصل الأخير من ظلال السيوف السماوية كان مذهلاً من ناحية الرسم وتصاعد الأحداث!',
-          likesCount: 189,
-          commentsCount: 47,
-          timeAgo: 'منذ 5 ساعات',
-        ),
-        CommunityPostModel(
-          id: 'p3',
-          authorName: 'نورا_مانهوا',
-          authorBadge: 'ناقدة',
-          category: 'اقتراح عمل',
-          title: 'ترشيح: تاج الإمبراطورة الصامتة لمحبي الحبكات الذكية',
-          body:
-              'عمل مكتمل يستحق القراءة من البداية للنهاية بفضل بناء الشخصيات المتقن.',
-          likesCount: 95,
-          commentsCount: 19,
-          timeAgo: 'منذ يوم',
-        ),
-      ];
-
-  List<ChatConversationModel> getConversations() => const [
-        ChatConversationModel(
-          id: 'c1',
-          peerName: 'أحمد_أوتاكو',
-          lastMessage: 'هل قرأت الفصل الجديد من وميض الهاوية؟',
-          timeAgo: '10:42 م',
-          unreadCount: 2,
-          isOnline: true,
-        ),
-        ChatConversationModel(
-          id: 'c2',
-          peerName: 'ليلى_تون',
-          lastMessage: 'شاركت معك قائمة أفضل 10 أعمال مكتملة',
-          timeAgo: 'أمس',
-          unreadCount: 0,
-          isOnline: false,
-        ),
-        ChatConversationModel(
-          id: 'c3',
-          peerName: 'نادي القراء',
-          lastMessage: 'يبدأ النقاش الأسبوعي بعد ساعة!',
-          timeAgo: 'منذ يومين',
-          unreadCount: 5,
-          isOnline: true,
-        ),
-      ];
 }

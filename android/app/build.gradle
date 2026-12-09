@@ -14,16 +14,16 @@ if (localPropertiesFile.exists()) {
 
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
 if (flutterVersionCode == null) {
-    flutterVersionCode = '43'
+    flutterVersionCode = '44'
 }
 
 def flutterVersionName = localProperties.getProperty('flutter.versionName')
 if (flutterVersionName == null) {
-    flutterVersionName = '2.1.0'
+    flutterVersionName = '2.2.0'
 }
 
 android {
-    namespace = "com.atheertoon.app"
+    namespace = "com.manhwazone.reader"
     compileSdk = 35
     ndkVersion = flutter.ndkVersion
 
@@ -37,7 +37,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.atheertoon.app"
+        applicationId = "com.manhwazone.reader"
         minSdk = 24
         targetSdk = 35
         versionCode = flutterVersionCode.toInteger()

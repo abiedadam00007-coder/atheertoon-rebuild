@@ -4,7 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Outer stylized manga panel frame -->
+    <path
+        android:fillColor="#1A1F38"
+        android:pathData="M24,20 L84,20 Q88,20 88,24 L88,84 Q88,88 84,88 L24,88 Q20,88 20,84 L20,24 Q20,20 24,20 Z" />
+    <!-- Stylized M + Lightning/Sword Slash for ManhwaZone -->
     <path
         android:fillColor="#7C5CFF"
-        android:pathData="M54,22 L82,82 L70,82 L63,66 L45,66 L38,82 L26,82 Z M54,40 L48,56 L60,56 Z" />
+        android:pathData="M30,76 L30,32 L42,32 L54,54 L66,32 L78,32 L78,76 L67,76 L67,50 L54,70 L41,50 L41,76 Z" />
+    <!-- Cyan accent slash -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M24,80 L84,26 L86,31 L28,83 Z" />
 </vector>

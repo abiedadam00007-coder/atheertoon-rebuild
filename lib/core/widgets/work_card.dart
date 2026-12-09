@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../models/manhwa_model.dart';
@@ -28,51 +29,37 @@ class WorkCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
+            SizedBox(
               height: 162,
               width: double.infinity,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    work.accentColor.withValues(alpha: 0.85),
-                    c.surfaceElevated,
-                  ],
-                ),
-              ),
               child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Center(
-                    child: Icon(
-                      Icons.menu_book_rounded,
-                      size: 46,
-                      color: Colors.white.withValues(alpha: 0.8),
-                    ),
-                  ),
+                  if (work.coverUrl.isNotEmpty)
+                    CachedNetworkImage(
+                      imageUrl: work.coverUrl,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => _FallbackCover(work: work),
+                      errorWidget: (_, __, ___) => _FallbackCover(work: work),
+                    )
+                  else
+                    _FallbackCover(work: work),
                   Positioned(
                     top: 8,
                     right: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.65),
+                        color: Colors.black.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.star_rounded, size: 13, color: c.vipGold),
-                          const SizedBox(width: 3),
-                          Text(
-                            work.rating.toStringAsFixed(1),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        work.sourceName,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -115,7 +102,9 @@ class WorkCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${work.chaptersCount} فصل • ${work.status}',
+                    work.chaptersCount > 0
+                        ? '${work.chaptersCount} فصل • ${work.status}'
+                        : work.status,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -127,6 +116,36 @@ class WorkCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FallbackCover extends StatelessWidget {
+  final ManhwaModel work;
+
+  const _FallbackCover({required this.work});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            work.accentColor.withValues(alpha: 0.85),
+            c.surfaceElevated,
+          ],
+        ),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.menu_book_rounded,
+          size: 46,
+          color: Colors.white.withValues(alpha: 0.8),
         ),
       ),
     );

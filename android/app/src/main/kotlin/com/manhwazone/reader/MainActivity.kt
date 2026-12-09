@@ -1,4 +1,4 @@
-package com.atheertoon.app
+package com.manhwazone.reader
 
 import io.flutter.embedding.android.FlutterActivity
 

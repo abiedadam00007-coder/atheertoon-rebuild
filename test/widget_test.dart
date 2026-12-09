@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:atheer_app/main.dart';
+import 'package:manhwa_zone/main.dart';
 
 void main() {
-  testWidgets('AtheerToonApp boots to home screen', (WidgetTester tester) async {
-    await tester.pumpWidget(const AtheerToonApp());
+  testWidgets('ManhwaZoneApp boots to home screen without login or ads', (WidgetTester tester) async {
+    await tester.pumpWidget(const ManhwaZoneApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('أثير تون'), findsOneWidget);
-    expect(find.text('الأعمال الرائجة'), findsOneWidget);
+    expect(find.text('مانهوا زون'), findsOneWidget);
+    expect(find.text('المصادر المثبتة'), findsOneWidget);
   });
 }

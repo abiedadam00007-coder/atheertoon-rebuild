@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/config/app_config.dart';
 import '../../core/services/app_state_controller.dart';
 import '../../theme/app_colors.dart';
 
@@ -13,7 +14,7 @@ class ProfileScreen extends StatelessWidget {
     final user = state.user;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('الملف الشخصي والإعدادات')),
+      appBar: AppBar(title: const Text('الإعدادات والمظهر')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -23,36 +24,23 @@ class ProfileScreen extends StatelessWidget {
               child: Row(
                 children: [
                   CircleAvatar(
-                    radius: 30,
+                    radius: 28,
                     backgroundColor: c.primary,
-                    child: const Icon(Icons.person, size: 32, color: Colors.white),
+                    child: const Icon(Icons.auto_stories_rounded, size: 28, color: Colors.white),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Text(
-                              user.displayName,
-                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                            ),
-                            if (user.isVip) ...[
-                              const SizedBox(width: 6),
-                              Icon(Icons.workspace_premium, color: c.vipGold, size: 18),
-                            ],
-                          ],
+                        Text(
+                          user.displayName,
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '@${user.username} • المستوى ${user.level}',
+                          user.bio,
                           style: TextStyle(fontSize: 12, color: c.textSecondary),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${user.chaptersRead} فصل مقروء • ${user.readingMinutes} دقيقة',
-                          style: TextStyle(fontSize: 12, color: c.secondary),
                         ),
                       ],
                     ),
@@ -62,8 +50,10 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('تخصيص السمة (Theme Presets)',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          const Text(
+            'تخصيص السمة (مجاني بالكامل)',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -101,7 +91,7 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 SwitchListTile(
                   title: const Text('وضع توفير البيانات'),
-                  subtitle: const Text('ضغط صور الفصول وتقليل التحميل المسبق'),
+                  subtitle: const Text('تقليل جودة التحميل المسبق للصور'),
                   value: state.dataSaverEnabled,
                   onChanged: state.toggleDataSaver,
                 ),
@@ -113,6 +103,13 @@ class ProfileScreen extends StatelessWidget {
                   onChanged: (v) => state.setReaderMode(vertical: v),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: Text(
+              '${AppConfig.appName} v${AppConfig.versionName} • ${AppConfig.packageName}',
+              style: TextStyle(fontSize: 12, color: c.textSecondary),
             ),
           ),
         ],

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/models/manhwa_model.dart';
 import '../../core/repositories/manhwa_repository.dart';
+import '../../core/services/app_state_controller.dart';
 import '../../theme/app_colors.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -13,8 +15,14 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final _controller = TextEditingController();
-  String _selectedGenre = 'الكل';
-  static const _genres = ['الكل', 'أكشن', 'فانتازيا', 'خيال علمي', 'دراما', 'غموض', 'مغامرة'];
+  List<ManhwaModel> _results = const [];
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _results = context.read<ManhwaRepository>().getAllWorks();
+  }
 
   @override
   void dispose() {
@@ -22,33 +30,40 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  Future<void> _runSearch() async {
+    setState(() => _loading = true);
+    final repo = context.read<ManhwaRepository>();
+    final sources = context.read<AppStateController>().sources;
+    final found = await repo.searchAcrossSources(_controller.text, sources: sources);
+    if (mounted) {
+      setState(() {
+        _results = found;
+        _loading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    final repo = context.read<ManhwaRepository>();
-    final results = repo.search(_controller.text, genre: _selectedGenre);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('البحث والاستكشاف')),
+      appBar: AppBar(title: const Text('البحث في جميع المصادر')),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: TextField(
               controller: _controller,
-              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _runSearch(),
               decoration: InputDecoration(
-                hintText: 'ابحث عن مانهوا، مؤلف، أو تصنيف...',
+                hintText: 'اكتب اسم المانهوا أو المانجا للبحث المباشر...',
                 prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _controller.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _controller.clear();
-                          setState(() {});
-                        },
-                      )
-                    : null,
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.arrow_forward_rounded),
+                  onPressed: _runSearch,
+                ),
                 filled: true,
                 fillColor: c.surface,
                 border: OutlineInputBorder(
@@ -58,27 +73,9 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
           ),
-          SizedBox(
-            height: 40,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              scrollDirection: Axis.horizontal,
-              itemCount: _genres.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final genre = _genres[index];
-                final selected = genre == _selectedGenre;
-                return ChoiceChip(
-                  label: Text(genre),
-                  selected: selected,
-                  onSelected: (_) => setState(() => _selectedGenre = genre),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 12),
+          if (_loading) const LinearProgressIndicator(),
           Expanded(
-            child: results.isEmpty
+            child: _results.isEmpty
                 ? Center(
                     child: Text(
                       'لا توجد نتائج مطابقة',
@@ -87,10 +84,10 @@ class _SearchScreenState extends State<SearchScreen> {
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.all(16),
-                    itemCount: results.length,
+                    itemCount: _results.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, i) {
-                      final work = results[i];
+                      final work = _results[i];
                       return ListTile(
                         tileColor: c.surface,
                         shape: RoundedRectangleBorder(
@@ -105,7 +102,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           work.title,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        subtitle: Text('${work.type} • ${work.chaptersCount} فصل • ★ ${work.rating}'),
+                        subtitle: Text('${work.sourceName} • ${work.type} • ${work.status}'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.push('/work/${work.id}'),
                       );

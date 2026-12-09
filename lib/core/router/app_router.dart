@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../features/chat/friends_hub_screen.dart';
-import '../../features/community/community_screen.dart';
-import '../../features/companion/companion_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/lists/my_lists_screen.dart';
 import '../../features/manhwa/manhwa_details_screen.dart';
@@ -10,6 +7,7 @@ import '../../features/offline/offline_hub_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/reader/smart_reader_screen.dart';
 import '../../features/search/search_screen.dart';
+import '../../features/sources/sources_screen.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -31,6 +29,14 @@ class AppRouter {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/sources',
+                builder: (context, state) => const SourcesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/search',
                 builder: (context, state) => const SearchScreen(),
               ),
@@ -39,16 +45,8 @@ class AppRouter {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/community',
-                builder: (context, state) => const CommunityScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/chat',
-                builder: (context, state) => const FriendsHubScreen(),
+                path: '/lists',
+                builder: (context, state) => const MyListsScreen(),
               ),
             ],
           ),
@@ -75,20 +73,8 @@ class AppRouter {
         ),
       ),
       GoRoute(
-        path: '/lists',
-        builder: (context, state) => const MyListsScreen(),
-      ),
-      GoRoute(
         path: '/offline',
         builder: (context, state) => const OfflineHubScreen(),
-      ),
-      GoRoute(
-        path: '/companion',
-        builder: (context, state) => const CompanionScreen(),
-      ),
-      GoRoute(
-        path: '/companion/arcade',
-        builder: (context, state) => const CompanionScreen(),
       ),
     ],
   );
@@ -111,10 +97,10 @@ class _MainNavShell extends StatelessWidget {
         ),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_rounded), label: 'الرئيسية'),
+          NavigationDestination(icon: Icon(Icons.explore_rounded), label: 'المصادر'),
           NavigationDestination(icon: Icon(Icons.search_rounded), label: 'البحث'),
-          NavigationDestination(icon: Icon(Icons.forum_rounded), label: 'المجتمع'),
-          NavigationDestination(icon: Icon(Icons.chat_bubble_rounded), label: 'الدردشة'),
-          NavigationDestination(icon: Icon(Icons.person_rounded), label: 'حسابي'),
+          NavigationDestination(icon: Icon(Icons.bookmarks_rounded), label: 'المكتبة'),
+          NavigationDestination(icon: Icon(Icons.tune_rounded), label: 'الإعدادات'),
         ],
       ),
     );

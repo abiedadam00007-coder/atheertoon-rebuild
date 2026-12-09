@@ -1,5 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/models/chapter_model.dart';
 import '../../core/repositories/manhwa_repository.dart';
 import '../../core/services/app_state_controller.dart';
 import '../../theme/app_colors.dart';
@@ -20,10 +22,19 @@ class SmartReaderScreen extends StatefulWidget {
 
 class _SmartReaderScreenState extends State<SmartReaderScreen> {
   bool _showOverlay = true;
+  late Future<List<String>> _pagesFuture;
+  late ChapterModel _chapter;
 
   @override
   void initState() {
     super.initState();
+    final repo = context.read<ManhwaRepository>();
+    final chapters = repo.getChaptersForWork(widget.workId);
+    _chapter = chapters.firstWhere(
+      (ch) => ch.id == widget.chapterId,
+      orElse: () => chapters.first,
+    );
+    _pagesFuture = repo.loadChapterImages(_chapter);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AppStateController>().markChapterRead(widget.chapterId);
     });
@@ -35,42 +46,50 @@ class _SmartReaderScreenState extends State<SmartReaderScreen> {
     final repo = context.read<ManhwaRepository>();
     final state = context.watch<AppStateController>();
     final work = repo.getById(widget.workId)!;
-    final chapters = repo.getChaptersForWork(work.id);
-    final chapter = chapters.firstWhere(
-      (ch) => ch.id == widget.chapterId,
-      orElse: () => chapters.first,
-    );
-
-    final pages = List.generate(chapter.pagesCount, (i) => i + 1);
 
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          Opacity(
-            opacity: state.readerBrightness,
-            child: GestureDetector(
-              onTap: () => setState(() => _showOverlay = !_showOverlay),
-              child: state.verticalReaderMode
-                  ? ListView.builder(
-                      itemCount: pages.length,
-                      itemBuilder: (context, i) => _ReaderPageCard(
-                        pageNumber: pages[i],
-                        total: pages.length,
-                        accent: work.accentColor,
-                        chapterLabel: chapter.displayLabel,
-                      ),
-                    )
-                  : PageView.builder(
-                      itemCount: pages.length,
-                      itemBuilder: (context, i) => _ReaderPageCard(
-                        pageNumber: pages[i],
-                        total: pages.length,
-                        accent: work.accentColor,
-                        chapterLabel: chapter.displayLabel,
-                      ),
-                    ),
-            ),
+          FutureBuilder<List<String>>(
+            future: _pagesFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final imageUrls = snapshot.data ?? const [];
+              final itemCount = imageUrls.isNotEmpty ? imageUrls.length : _chapter.pagesCount;
+
+              return Opacity(
+                opacity: state.readerBrightness,
+                child: GestureDetector(
+                  onTap: () => setState(() => _showOverlay = !_showOverlay),
+                  child: state.verticalReaderMode
+                      ? ListView.builder(
+                          itemCount: itemCount,
+                          itemBuilder: (context, i) => imageUrls.isNotEmpty
+                              ? _NetworkPageImage(url: imageUrls[i], referer: _chapter.url)
+                              : _DemoPageCard(
+                                  pageNumber: i + 1,
+                                  total: itemCount,
+                                  accent: work.accentColor,
+                                  chapterLabel: _chapter.displayLabel,
+                                ),
+                        )
+                      : PageView.builder(
+                          itemCount: itemCount,
+                          itemBuilder: (context, i) => imageUrls.isNotEmpty
+                              ? _NetworkPageImage(url: imageUrls[i], referer: _chapter.url)
+                              : _DemoPageCard(
+                                  pageNumber: i + 1,
+                                  total: itemCount,
+                                  accent: work.accentColor,
+                                  chapterLabel: _chapter.displayLabel,
+                                ),
+                        ),
+                ),
+              );
+            },
           ),
           if (_showOverlay) ...[
             Positioned(
@@ -79,8 +98,10 @@ class _SmartReaderScreenState extends State<SmartReaderScreen> {
               right: 0,
               child: AppBar(
                 backgroundColor: Colors.black.withValues(alpha: 0.78),
-                title: Text('${work.title} • ${chapter.displayLabel}',
-                    style: const TextStyle(fontSize: 15)),
+                title: Text(
+                  '${work.title} • ${_chapter.displayLabel}',
+                  style: const TextStyle(fontSize: 15),
+                ),
                 actions: [
                   IconButton(
                     tooltip: state.verticalReaderMode ? 'الوضع الأفقي' : 'الوضع العمودي',
@@ -129,13 +150,39 @@ class _SmartReaderScreenState extends State<SmartReaderScreen> {
   }
 }
 
-class _ReaderPageCard extends StatelessWidget {
+class _NetworkPageImage extends StatelessWidget {
+  final String url;
+  final String referer;
+
+  const _NetworkPageImage({required this.url, required this.referer});
+
+  @override
+  Widget build(BuildContext context) {
+    return CachedNetworkImage(
+      imageUrl: url,
+      httpHeaders: referer.isNotEmpty ? {'Referer': referer} : null,
+      fit: BoxFit.fitWidth,
+      placeholder: (_, __) => const SizedBox(
+        height: 360,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      errorWidget: (_, __, ___) => const SizedBox(
+        height: 220,
+        child: Center(
+          child: Icon(Icons.broken_image_outlined, color: Colors.white54, size: 42),
+        ),
+      ),
+    );
+  }
+}
+
+class _DemoPageCard extends StatelessWidget {
   final int pageNumber;
   final int total;
   final Color accent;
   final String chapterLabel;
 
-  const _ReaderPageCard({
+  const _DemoPageCard({
     required this.pageNumber,
     required this.total,
     required this.accent,
@@ -171,7 +218,7 @@ class _ReaderPageCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'القارئ الذكي • وضع المعاينة النظيف',
+              'ManhwaZone • قراءة مجانية بدون إعلانات',
               style: TextStyle(fontSize: 12, color: Colors.white54),
             ),
           ],

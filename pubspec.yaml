@@ -1,7 +1,7 @@
-name: atheer_app
-description: "AtheerToon - Clean-room Flutter Manhwa & Webtoon Reader rebuild based on reverse-engineered architecture."
+name: manhwa_zone
+description: "ManhwaZone (مانهوا زون) - Free, Ad-Free, No-Account Multi-Source Arabic Manhwa & Manga Reader with Live Web Scraping."
 publish_to: 'none'
-version: 2.1.0+43
+version: 2.2.0+44
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -17,11 +17,12 @@ dependencies:
   equatable: ^2.0.5
   provider: ^6.1.2
 
-  # Navigation & Deep Linking
+  # Navigation
   go_router: ^14.6.2
 
-  # Networking & Real-time
+  # Networking & Web Scraping
   dio: ^5.7.0
+  html: ^0.15.4
   connectivity_plus: ^6.1.0
 
   # Local Storage & Caching
@@ -32,7 +33,7 @@ dependencies:
   path: ^1.9.0
   cached_network_image: ^3.4.1
 
-  # UI, Animations & Media
+  # UI & Utilities
   cupertino_icons: ^1.0.8
   intl: ^0.19.0
   smooth_page_indicator: ^1.2.0+3

@@ -1,18 +1,14 @@
 class AppConfig {
-  static const String appName = 'AtheerToon';
-  static const String packageName = 'com.atheertoon.app';
-  static const String versionName = '2.1.0';
-  static const int versionCode = 43;
+  static const String appName = 'ManhwaZone';
+  static const String appNameAr = 'مانهوا زون';
+  static const String packageName = 'com.manhwazone.reader';
+  static const String versionName = '2.2.0';
+  static const int versionCode = 44;
 
-  // API & CDN endpoints observed in binary analysis
-  static const String apiBaseUrl = 'https://api.atheertoon.com/api/v1';
-  static const String webAppUrl = 'https://app.atheertoon.com';
-  static const String cdnBaseUrl = 'https://cdn.atheertoon.com';
-  static const String telegramUrl = 'https://t.me/AtheerToon';
+  // All features are 100% free, ad-free, and require no account
+  static const bool adsEnabled = false;
+  static const bool requireAccount = false;
+  static const bool allFeaturesUnlocked = true;
 
-  // Clean-room offline demo mode so the app runs out-of-the-box without auth
-  static const bool useDemoCatalogByDefault = true;
-
-  // Deep link schemes
-  static const List<String> deepLinkSchemes = ['atheer', 'atheertoon'];
+  static const List<String> deepLinkSchemes = ['manhwazone', 'mz'];
 }
