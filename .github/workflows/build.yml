@@ -36,6 +36,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.29.3'
           channel: 'stable'
           cache: true
 
@@ -51,12 +52,12 @@ jobs:
       - name: Build Release APK (Universal + Split per ABI)
         if: ${{ github.event.inputs.build_type != 'appbundle' }}
         run: |
-          flutter build apk --release --android-skip-build-dependency-validation
-          flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
+          flutter build apk --release
+          flutter build apk --release --split-per-abi
 
       - name: Build Release App Bundle (AAB)
         if: ${{ github.event.inputs.build_type != 'apk' }}
-        run: flutter build appbundle --release --android-skip-build-dependency-validation
+        run: flutter build appbundle --release
 
       - name: Upload APK Artifacts
         if: ${{ github.event.inputs.build_type != 'appbundle' }}
